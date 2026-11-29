@@ -2,9 +2,9 @@
 
 - [x] Inspect default heads, AGENTS, current Conductor records and open PR ownership.
 - [x] Restore the declared npm launcher using the existing CLI and test failures/arguments.
-- [~] Reconcile advertised VS Code commands and chat/palette arguments with the CLI.
+- [x] Reconcile advertised VS Code commands and chat/palette arguments with the CLI.
 - [x] Run focused tests and record the exact local result and limitations below.
-- [ ] Regenerate and verify tracked VS Code output with the repository compiler.
+- [x] Regenerate and verify tracked VS Code output with the repository compiler.
 - [ ] Obtain independent exact-head review and passing required hosted checks.
 - [ ] Qualify packaged CLI and actual VS Code interactions on supported operating systems.
 - [ ] Reconcile package/licence/publisher identities and all 23 divergent fork paths.
@@ -40,14 +40,31 @@ release, merge, consumer repin, fork detachment, archival or visibility change.
 
 ## Environment interruption and hosted follow-up
 
-The local environment became unavailable before final persistence. Source edits
+The local environment became unavailable before initial persistence. Source edits
 and regression fixtures were restored from the inspected GitHub base through
 ordinary source tree/commit APIs. Compiler-generated output/source-map bytes were
-not available to restore exactly; they are deliberately left for normal
-regeneration rather than fabricated. Run `npm test` in `conductor-vscode` and
-review/commit its tracked build outputs before merge or packaging.
+not available to restore exactly at that point, so they were left for normal
+regeneration rather than fabricated.
 
-The final hosted tree has not been rerun locally. Documentation hooks,
-supported-platform installation, coverage thresholds, native GUI interaction and
-hosted CI remain unqualified by the pre-interruption focused checks. No hook or
+After restoration, a separate worktree was fetched at exact persisted source
+`5007708edec9e493a45a33fed921c8058ff2622e`. The normal `npm test` command compiled
+the TypeScript and passed all six Node tests. The 19 Python CLI tests passed
+again. Tracked `out/extension.js` and its source map are now compiler-generated;
+unrelated newline-only output churn was omitted.
+
+A duplicate dependency installation exhausted temporary disk space; its partial
+directory was removed and the already installed dependencies from the original
+checkout were reused locally. The original and fetched package lockfiles were
+byte-identical. No dependency manifest, lockfile or workflow changed.
+
+The exact-source Linux launcher smoke passed again, including creation and
+selection of a literal `--help` track and a nonzero invalid revert. The npm
+package dry-run includes an executable `bin/conductor.js`; no package was
+published. This is not a supported-platform installed-package certification.
+
+The repository documentation validator passed (225 Markdown files; 1,350
+warnings), and markdownlint passed for this track's new spec and plan. These
+checks do not eliminate historical documentation warnings. Supported-platform
+installation, coverage thresholds, native GUI interaction, running-child
+cancellation and exact-head hosted CI remain qualification gates. No hook or
 workflow has been disabled or rewritten.

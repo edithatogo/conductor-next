@@ -133,9 +133,10 @@ Chat uses `/implement <track description>` and `/revert <track_id> <task descrip
 not perform the planned implementation itself. Cancelling a command-palette input
 does not invoke the CLI. Skill fallback remains available when the Python CLI is
 absent, but it is not evidence of CLI execution or GUI/CLI parity.
-Build the VS Code source with `cd conductor-vscode && npm ci && npm run compile`
-before using this checkout's adapter; tracked generated outputs remain a draft
-qualification item after the implementation environment became unavailable.
+For source development, rebuild the VS Code adapter with
+`cd conductor-vscode && npm ci && npm run compile`. Tracked JavaScript and source
+maps are generated from the TypeScript source; native-host and distribution
+qualification remain separate acceptance gates.
 
 ### Platform-Specific Installation
 
