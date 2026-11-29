@@ -102,6 +102,42 @@ pip install conductor-next-core conductor-gemini
 npm install -g @conductor/cli
 ```
 
+#### Local CLI bridge and VS Code parity
+
+From this checkout, install the existing Python adapter into your active Python
+environment and run the local Node launcher:
+
+```bash
+python -m pip install -e ./conductor-core -e ./conductor-gemini
+node bin/conductor.js --help
+```
+
+The launcher delegates to `conductor-gemini` on `PATH`. It does not install Python
+or add another implementation of project behaviour. Commands operate in an
+existing Git repository; use `--base-path /path/to/repository` before the command
+to select one explicitly. This source-checkout path does not certify the registry
+package names or publisher identities above; distribution qualification is tracked
+in [the consolidation track](conductor/tracks/consolidation_cli_parity_20261129/spec.md).
+
+| VS Code action | Equivalent CLI invocation |
+|---|---|
+| Conductor / status | `conductor-gemini status` |
+| Setup | `conductor-gemini setup --goal "project goal"` |
+| New track (either command alias) | `conductor-gemini new-track -- "description"` |
+| Implement a selected track | `conductor-gemini implement -- "track description"` |
+| Implement the default track | `conductor-gemini implement` |
+| Revert a task | `conductor-gemini revert -- track_id "task description"` |
+
+Chat uses `/implement <track description>` and `/revert <track_id> <task description>`.
+`implement` selects a track, marks it in progress and prints its context; it does
+not perform the planned implementation itself. Cancelling a command-palette input
+does not invoke the CLI. Skill fallback remains available when the Python CLI is
+absent, but it is not evidence of CLI execution or GUI/CLI parity.
+For source development, rebuild the VS Code adapter with
+`cd conductor-vscode && npm ci && npm run compile`. Tracked JavaScript and source
+maps are generated from the TypeScript source; native-host and distribution
+qualification remain separate acceptance gates.
+
 ### Platform-Specific Installation
 
 #### Gemini CLI / Qwen Code
