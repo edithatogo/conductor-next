@@ -67,4 +67,27 @@ warnings), and markdownlint passed for this track's new spec and plan. These
 checks do not eliminate historical documentation warnings. Supported-platform
 installation, coverage thresholds, native GUI interaction, running-child
 cancellation and exact-head hosted CI remain qualification gates. No hook or
-workflow has been disabled or rewritten.
+validation gate has been disabled; the bounded workflow repair below changes
+only the CSL invocation.
+
+## Bounded documentation-workflow repair
+
+The unchanged documentation workflow could not be parsed because its embedded
+Python escaped the YAML run block. That code also interpolated filenames into
+Python and referenced an undefined variable. After checking all 26 open product
+PRs and 23 open canonical-fork PRs, no active owner touched this workflow/validator
+block; StepSecurity and product PR #22 remain disjoint.
+
+The CSL step now invokes the existing validator with `--csl-json-only`. Its
+path handling stays in Python, and the default full-documentation gate is
+unchanged. No other job, action pin, permission, dependency or security policy
+changes. Both branches receive this necessary workflow repair while their
+product/fork boundary remains under qualification.
+
+Six regression cases first failed on the malformed baseline YAML, then passed
+in both repositories. They parse the real workflow and execute its extracted
+step against isolated fixtures: spaces/apostrophes in paths, invalid JSON,
+missing/wrong reference arrays, invalid reference metadata and no reference
+files. They also prove that default full validation still rejects malformed
+Markdown. The extracted CSL step and default validator passed on this checkout;
+independent review and exact-head hosted results remain separate gates.
