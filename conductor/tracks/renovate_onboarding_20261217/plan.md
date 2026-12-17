@@ -13,10 +13,12 @@ installer prerequisite described below; preserve the packaged runtime dependenci
 - [~] Refresh the existing onboarding branch and validate its configuration.
 - [~] Remove the unavailable, unused SDK environment entry and correct its
   technology-stack description; retain the full native validation requirements.
+- [~] Select each declared Python matrix version and install both local packages
+  before running their existing tests.
 - [ ] Qualify the exact head through the repository's existing native checks,
   local pre-commit hooks and independent source review.
 - [ ] Receive only after the applicable contribution and native gates pass.
-- [ ] Observe hosted extraction and an actual qualified dependency update.
+- [ ] Observe a successful first hosted run and appropriate dependency extraction.
 
 ## Boundaries
 
@@ -60,3 +62,35 @@ technology-stack document and plan under Python 3.12.16 / pre-commit 4.7.0.
 The first pass applied existing Markdown formatting and identified two long
 lines; after wrapping those lines, the unchanged hook configuration passed.
 Fresh exact-head native CI and the contribution requirements remain open.
+
+## Native package and matrix setup repair
+
+The next candidate `d9408a8bcc61383222c2d5487ae0bdbab98c3fd4` passes environment
+construction but fails all four jobs in
+[run 49945441849](https://github.com/edithatogo/conductor-next/actions/runs/49945441849).
+The 3.9 and 3.12 job logs both report Python 3.15 and 17 collection errors for the
+missing `conductor_core` module. The workflow declares its four Python versions
+but never passes them to setup-miniconda, and never installs either local package
+before invoking pytest from the src-layout projects.
+
+Pass the existing matrix value through setup-miniconda's documented
+`python-version` input and install the existing core and adapter packages with
+the activated environment's `python -m pip`. The package metadata, dependency
+ranges, source, tests, coverage thresholds, strict typing, artifact checks and
+matrix members remain unchanged. Fresh native execution must demonstrate each
+selected interpreter and qualify every existing gate; this setup repair does
+not assert application acceptance or satisfaction of the contribution agreement.
+
+The provider task above now follows issue #2's actual admission requirement:
+a successful first run and appropriate extraction. A merged replacement update
+is not a universal prerequisite for ordinary configuration admission. Any future
+dependency update still needs its own repository-specific qualification.
+
+The local Python 3.12.16 editable-package installation succeeds and resolves the
+missing-module collection failure. The unchanged core command then reports 87
+passes, one existing Antigravity fixture failure and 80.09% coverage, below its
+100% gate. The adapter command reports 18 passes, one existing relative-path
+fixture failure and 100% coverage. These failed application results are retained;
+this increment does not modify those tests, source or thresholds. The local hooks
+pass for the workflow and maintenance record, while application and contribution
+acceptance remain open.
