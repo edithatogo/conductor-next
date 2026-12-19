@@ -17,7 +17,10 @@ def test_project_error():
 
 
 def test_git_service_more(tmp_path):
-    git.Repo.init(tmp_path)
+    repo = git.Repo.init(tmp_path)
+    with repo.config_writer() as config:
+        config.set_value("user", "name", "Test User")
+        config.set_value("user", "email", "test@example.com")
     gs = GitService(str(tmp_path))
     (tmp_path / "f").write_text("c")
     gs.add("f")
@@ -26,6 +29,7 @@ def test_git_service_more(tmp_path):
     assert sha == commit_sha
 
     gs.add_note(commit_sha, "note")
+    assert repo.git.notes("show", commit_sha) == "note"
     log = gs.get_log(n=1)
     assert "initial" in log
 

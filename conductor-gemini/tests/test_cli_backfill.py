@@ -1,5 +1,5 @@
-import os
 import runpy
+from pathlib import Path
 from unittest.mock import patch
 
 import git
@@ -87,18 +87,19 @@ def test_archive_exception(repo_dir):
 
 
 def test_main_invocation_help():
+    from conductor_gemini import cli
+
     with patch("sys.argv", ["conductor", "--help"]):
         with pytest.raises(SystemExit) as e:
-            from conductor_gemini import cli
-
             cli.main()
         assert e.value.code == 0
 
 
-def test_cli_run_main_block(repo_dir):
+def test_cli_run_main_block(repo_dir, monkeypatch):
     # Using runpy to execute the file as __main__
-    cli_path = os.path.join("conductor-gemini", "src", "conductor_gemini", "cli.py")
+    cli_path = Path(__file__).resolve().parents[1] / "src" / "conductor_gemini" / "cli.py"
+    monkeypatch.chdir(repo_dir)
     with patch("sys.argv", ["conductor", "--help"]):
         with pytest.raises(SystemExit) as e:
-            runpy.run_path(cli_path, run_name="__main__")
+            runpy.run_path(str(cli_path), run_name="__main__")
         assert e.value.code == 0
