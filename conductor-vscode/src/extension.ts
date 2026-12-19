@@ -17,13 +17,18 @@ export function activate(context: vscode.ExtensionContext) {
             case 'setup':
                 return prompt ? ['setup', '--goal', prompt] : ['setup'];
             case 'newtrack':
-                return prompt ? ['new-track', prompt] : ['new-track'];
+                return prompt ? ['new-track', '--', prompt] : ['new-track'];
             case 'status':
                 return ['status'];
             case 'implement':
-                return ['implement'];
-            case 'revert':
-                return prompt ? ['revert', prompt] : ['revert'];
+                return prompt.trim() ? ['implement', '--', prompt] : ['implement'];
+            case 'revert': {
+                const match = prompt.trim().match(/^(\S+)\s+([\s\S]+)$/);
+                if (!match) {
+                    throw new Error('Use /revert <track-id> <task description>.');
+                }
+                return ['revert', '--', match[1], match[2]];
+            }
             default:
                 return ['status'];
         }
@@ -85,13 +90,12 @@ export function activate(context: vscode.ExtensionContext) {
         cliArgs?: string[],
     ): Promise<string> => {
         const cwd = getWorkspaceCwd();
-        const args = cliArgs ?? buildCliArgsFromPrompt(command, prompt);
 
         if (await hasConductorCli()) {
             if (!cwd) {
                 throw new Error("No workspace folder open.");
             }
-            return runCli(args, cwd);
+            return runCli(cliArgs ?? buildCliArgsFromPrompt(command, prompt), cwd);
         }
 
         const skillContent = await readSkillContent(context.extensionPath, command);
@@ -147,32 +151,40 @@ export function activate(context: vscode.ExtensionContext) {
     }
 
     context.subscriptions.push(
+        vscode.commands.registerCommand('conductor.conductor', () => {
+            return runConductorCommand('status', '', ['status']);
+        }),
+        vscode.commands.registerCommand('conductor.new_track', () => {
+            return vscode.commands.executeCommand('conductor.newTrack');
+        }),
         vscode.commands.registerCommand('conductor.setup', async () => {
             const goal = await vscode.window.showInputBox({ prompt: "Enter project goal" });
             if (goal) {
-                runConductorCommand('setup', goal, ['setup', '--goal', goal]);
+                return runConductorCommand('setup', goal, ['setup', '--goal', goal]);
             }
         }),
         vscode.commands.registerCommand('conductor.newTrack', async () => {
             const desc = await vscode.window.showInputBox({ prompt: "Enter track description" });
             if (desc) {
-                runConductorCommand('newtrack', desc, ['new-track', desc]);
+                return runConductorCommand('newtrack', desc, ['new-track', '--', desc]);
             }
         }),
         vscode.commands.registerCommand('conductor.status', () => {
-            runConductorCommand('status', '', ['status']);
+            return runConductorCommand('status', '', ['status']);
         }),
         vscode.commands.registerCommand('conductor.implement', async () => {
             const desc = await vscode.window.showInputBox({ prompt: "Enter track description (optional)" });
+            if (desc === undefined) return;
             const args = ['implement'];
-            if (desc) args.push(desc);
-            runConductorCommand('implement', desc ?? '', args);
+            if (desc) args.push('--', desc);
+            return runConductorCommand('implement', desc, args);
         }),
         vscode.commands.registerCommand('conductor.revert', async () => {
             const trackId = await vscode.window.showInputBox({ prompt: "Enter track ID" });
+            if (!trackId) return;
             const taskDesc = await vscode.window.showInputBox({ prompt: "Enter task description to revert" });
             if (trackId && taskDesc) {
-                runConductorCommand('revert', `${trackId} ${taskDesc}`, ['revert', trackId, taskDesc]);
+                return runConductorCommand('revert', `${trackId} ${taskDesc}`, ['revert', '--', trackId, taskDesc]);
             }
         })
     );

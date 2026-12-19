@@ -7,6 +7,7 @@ This script validates documentation files against the project's style guides:
 - CSL-JSON reference files
 """
 
+import argparse
 import json
 import re
 import sys
@@ -227,8 +228,20 @@ class DocumentationValidator:
 
 def main() -> int:
     """Main entry point."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--csl-json-only",
+        action="store_true",
+        help="Validate reference JSON files without running the other documentation checks.",
+    )
+    args = parser.parse_args()
     validator = DocumentationValidator()
-    success = validator.validate_all()
+    if args.csl_json_only:
+        validator._validate_csl_json_files()
+        validator._print_results()
+        success = not validator.errors
+    else:
+        success = validator.validate_all()
     sys.exit(0 if success else 1)
 
 

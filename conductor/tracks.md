@@ -63,7 +63,13 @@ See individual track folders for detailed implementation history.
 
 ## Active Tracks
 
-**None** - All tracks complete! 🎉
+The historical tracks above are completed; current qualification work is active.
+
+- [~] **Track: Consolidation and GUI/CLI acceptance**
+*Link: [./conductor/tracks/consolidation_cli_parity_20261129/](./tracks/consolidation_cli_parity_20261129/)*
+
+See the [specification](./tracks/consolidation_cli_parity_20261129/spec.md) and
+[plan](./tracks/consolidation_cli_parity_20261129/plan.md).
 
 **Next Recommended:** `repo_improvement_20260401` - April Improvement Cycle
 **Focus Areas:**
